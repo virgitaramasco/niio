@@ -18,21 +18,21 @@
 
 window.NIIO_GIGS = [
   {
-    date: "28/11/2026",
+    date: "05/12/2026",
     venue: "Ronin",
     city: "Milan, IT",
-    ticketUrl: "https://partiful.com/e/6wZDiggFxt5ML2rzsPeN?c=P1gQ1mJu",
+    ticketUrl: "https://partiful.com/e/vT3WRHQIB1s2vLVzxmco?c=1cFTKvUj",
     status: "Tickets"
   },
   {
-    date: "05/12/2026",
-    venue: "Ronin",
+    date: "12/12/2026",
+    venue: "The Sanctuary",
     city: "Milan, IT",
     ticketUrl: "#",
     status: "Tickets"
   },
   {
-    date: "12/12/2026",
+    date: "18/12/2026",
     venue: "The Sanctuary",
     city: "Milan, IT",
     ticketUrl: "#",
