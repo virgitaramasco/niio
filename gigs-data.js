@@ -12,8 +12,11 @@
  *    - ticketUrl: Link per i biglietti (es. "https://dice.fm/..." oppure "#" se non ancora disponibile)
  *    - status:    Testo del bottone (es. "Tickets", "Free Entry", "Sold Out", "Info soon")
  * 
- * Per rimuovere una data passata, elimina semplicemente il relativo blocco { ... }.
- * Se non ci sono date in programma, lascia l'array vuoto: window.NIIO_GIGS = [];
+ * NOTA IMPORTANTE:
+ * Le date passate VENGONO RIMOSSE AUTOMATICAMENTE dal sito!
+ * Non c'è bisogno di cancellarle a mano: il sistema verifica l'orario attuale
+ * e mostra ai visitatori esclusivamente le date future in ordine cronologico.
+ * Se non ci sono date in programma, il sito mostra automaticamente "No upcoming tour dates".
  */
 
 window.NIIO_GIGS = [
