@@ -31,7 +31,7 @@ window.NIIO_GIGS = [
     date: "12/12/2026",
     venue: "The Sanctuary",
     city: "Milan, IT",
-    ticketUrl: "#",
+    ticketUrl: "https://xceed.me/it/milano/event/cincity-at-the-sanctuary-milan/255542/channel/2a-srl",
     status: "Tickets"
   },
   {
