@@ -38,7 +38,14 @@ window.NIIO_GIGS = [
     date: "18/12/2026",
     venue: "The Sanctuary",
     city: "Milan, IT",
-    ticketUrl: "#",
+    ticketUrl: "https://xceed.me/it/milano/event/niio-at-the-sanctuary-milan/256489",
+    status: "Tickets"
+  },
+  {
+    date: "20/12/2026",
+    venue: "Mogo",
+    city: "Milan, IT",
+    ticketUrl: "https://partiful.com/e/fLkDvJYfsGBCXscLP7rS?c=Shvc2KIg",
     status: "Tickets"
   }
 ];
