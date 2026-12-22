@@ -15,7 +15,7 @@
  * NOTA IMPORTANTE:
  * - Le date future vengono mostrate in alto in ordine cronologico.
  * - Alle 06:00 del mattino successivo all'evento, ogni data scaduta passa
- *   automaticamente nella sezione "Past Dates" (in ordine dalla più recente).
+ *   automaticamente nella sezione "Past Gigs" (in ordine dalla più recente).
  * - Per nascondere completamente la sezione delle date passate, imposta:
  *   window.NIIO_SHOW_PAST_GIGS = false;
  */
