@@ -188,6 +188,7 @@
 
     .gig-venue {
       font-weight: 500;
+      width: 38%;
     }
 
     .gig-city {
@@ -244,6 +245,61 @@
       color: var(--muted);
       font-size: 16px;
       letter-spacing: -0.02em;
+    }
+
+    /* Past Dates Archive Section */
+    .past-section {
+      margin-top: clamp(48px, 7vh, 76px);
+    }
+
+    .past-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+    }
+
+    .past-title {
+      font-size: clamp(14px, 1.5vw, 17px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .gigs-table.past-table {
+      margin-top: 0;
+    }
+
+    .gigs-table.past-table .gig-row {
+      opacity: 0.48;
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .gigs-table.past-table .gig-row:hover {
+      opacity: 0.75;
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .gigs-table.past-table .gig-cell {
+      padding: 14px 16px 14px 0;
+      font-size: clamp(13px, 1.2vw, 15px);
+    }
+
+    .gigs-table.past-table .gig-actions {
+      padding-right: 0;
+    }
+
+    .past-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     /* Footer */
@@ -322,6 +378,31 @@
         padding: 9px 0;
       }
 
+      .gigs-table.past-table .gig-row {
+        padding: 12px 0;
+      }
+
+      .gigs-table.past-table .gig-cell {
+        padding: 2px 0;
+      }
+
+      .gigs-table.past-table .gig-date {
+        font-size: 12px;
+      }
+
+      .gigs-table.past-table .gig-venue {
+        font-size: 15px;
+      }
+
+      .gigs-table.past-table .gig-city {
+        font-size: 13px;
+        margin-bottom: 0;
+      }
+
+      .gigs-table.past-table .gig-actions {
+        display: none;
+      }
+
       footer {
         flex-direction: column;
         gap: 8px;
@@ -395,6 +476,18 @@
     <div class="empty-state" id="empty-state" style="display: none;">
       No upcoming tour dates announced yet.<br>Check back soon or follow on <a href="https://www.instagram.com/niio_ofc/" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: underline;">Instagram</a> for announcements.
     </div>
+
+    <section class="past-section" id="past-section" style="display: none;" aria-label="Past Gigs">
+      <div class="past-title-row">
+        <h2 class="past-title">Past Dates</h2>
+        <span class="gig-count" id="past-count"></span>
+      </div>
+      <table class="gigs-table past-table" aria-label="NIIO Past Gigs">
+        <tbody id="past-gigs-body">
+          <!-- Rendered dynamically from gigs-data.js -->
+        </tbody>
+      </table>
+    </section>
   </main>
 
   <footer>
@@ -438,7 +531,9 @@
       }
 
       const rawGigs = window.NIIO_GIGS || [];
-      const gigs = rawGigs
+      const showPast = window.NIIO_SHOW_PAST_GIGS !== false;
+
+      const upcomingGigs = rawGigs
         .filter(function(g) {
           return !isPastDate(g.date);
         })
@@ -447,51 +542,82 @@
           var db = parseEventDate(b.date) || 0;
           return da - db;
         });
+
+      const pastGigs = rawGigs
+        .filter(function(g) {
+          return isPastDate(g.date);
+        })
+        .sort(function(a, b) {
+          var da = parseEventDate(a.date) || 0;
+          var db = parseEventDate(b.date) || 0;
+          return db - da;
+        });
+
       const tbody = document.getElementById('gigs-body');
       const emptyState = document.getElementById('empty-state');
       const table = document.getElementById('gigs-table');
       const countEl = document.getElementById('gig-count');
 
-      if (!gigs || gigs.length === 0) {
+      if (!upcomingGigs || upcomingGigs.length === 0) {
         table.style.display = 'none';
         emptyState.style.display = 'block';
         countEl.textContent = '0 dates';
-        return;
+      } else {
+        countEl.textContent = upcomingGigs.length === 1 ? '1 date' : upcomingGigs.length + ' dates';
+
+        upcomingGigs.forEach(function(gig) {
+          var tr = document.createElement('tr');
+          tr.className = 'gig-row';
+
+          var status = (gig.status || 'Tickets').trim();
+          var hasValidUrl = gig.ticketUrl && gig.ticketUrl !== '#' && gig.ticketUrl.trim() !== '';
+
+          var btnClass = 'ticket-btn';
+          var btnHref = hasValidUrl ? gig.ticketUrl : '#';
+          var btnAttr = hasValidUrl ? 'target="_blank" rel="noopener noreferrer"' : '';
+
+          if (status.toLowerCase() === 'sold out' || status.toLowerCase() === 'sold-out') {
+            btnClass += ' sold-out';
+          } else if (!hasValidUrl && status.toLowerCase() === 'tickets') {
+            btnClass += ' disabled';
+            status = 'Info soon';
+          }
+
+          tr.innerHTML = 
+            '<td class="gig-cell gig-date">' + (gig.date || '') + '</td>' +
+            '<td class="gig-cell gig-venue">' + (gig.venue || '') + '</td>' +
+            '<td class="gig-cell gig-city">' + (gig.city || '') + '</td>' +
+            '<td class="gig-cell gig-actions">' +
+              '<a class="' + btnClass + '" href="' + btnHref + '" ' + btnAttr + '>' +
+                '<span>' + status + '</span>' +
+                (hasValidUrl ? '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
+              '</a>' +
+            '</td>';
+
+          tbody.appendChild(tr);
+        });
       }
 
-      countEl.textContent = gigs.length === 1 ? '1 date' : gigs.length + ' dates';
+      // Render Past Dates Archive
+      if (showPast && pastGigs.length > 0) {
+        var pastSection = document.getElementById('past-section');
+        var pastBody = document.getElementById('past-gigs-body');
+        var pastCount = document.getElementById('past-count');
 
-      gigs.forEach(function(gig) {
-        var tr = document.createElement('tr');
-        tr.className = 'gig-row';
+        pastSection.style.display = 'block';
+        pastCount.textContent = pastGigs.length === 1 ? '1 date' : pastGigs.length + ' dates';
 
-        var status = (gig.status || 'Tickets').trim();
-        var hasValidUrl = gig.ticketUrl && gig.ticketUrl !== '#' && gig.ticketUrl.trim() !== '';
-
-        var btnClass = 'ticket-btn';
-        var btnHref = hasValidUrl ? gig.ticketUrl : '#';
-        var btnAttr = hasValidUrl ? 'target="_blank" rel="noopener noreferrer"' : '';
-
-        if (status.toLowerCase() === 'sold out' || status.toLowerCase() === 'sold-out') {
-          btnClass += ' sold-out';
-        } else if (!hasValidUrl && status.toLowerCase() === 'tickets') {
-          btnClass += ' disabled';
-          status = 'Info soon';
-        }
-
-        tr.innerHTML = 
-          '<td class="gig-cell gig-date">' + (gig.date || '') + '</td>' +
-          '<td class="gig-cell gig-venue">' + (gig.venue || '') + '</td>' +
-          '<td class="gig-cell gig-city">' + (gig.city || '') + '</td>' +
-          '<td class="gig-cell gig-actions">' +
-            '<a class="' + btnClass + '" href="' + btnHref + '" ' + btnAttr + '>' +
-              '<span>' + status + '</span>' +
-              (hasValidUrl ? '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
-            '</a>' +
-          '</td>';
-
-        tbody.appendChild(tr);
-      });
+        pastGigs.forEach(function(gig) {
+          var tr = document.createElement('tr');
+          tr.className = 'gig-row';
+          tr.innerHTML =
+            '<td class="gig-cell gig-date">' + (gig.date || '') + '</td>' +
+            '<td class="gig-cell gig-venue">' + (gig.venue || '') + '</td>' +
+            '<td class="gig-cell gig-city">' + (gig.city || '') + '</td>' +
+            '<td class="gig-cell gig-actions"><span class="past-badge">Past</span></td>';
+          pastBody.appendChild(tr);
+        });
+      }
     })();
   </script>
 </body>
